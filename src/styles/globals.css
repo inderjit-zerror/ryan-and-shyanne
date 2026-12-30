@@ -1,0 +1,303 @@
+/*
+ * globals.css — design tokens, page defaults and the layout classes every section uses.
+ * Typography is in fonts.css. One breakpoint for everything custom: 48rem (768px), Tailwind's md.
+ *
+ *   1. Tokens   colours, spacing rhythm, container, easing — each one is also a Tailwind utility
+ *   2. Base     page defaults
+ *   3. Layout   container · section · padding · center · cover · no-scrollbar
+ *   4. Motion   marquee, scroll-animation pre-hide, reduced motion
+ *   5. Landing  the flower field that opens the home page
+ */
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* ---------- 1. Tokens ------------------------------------------------------------------ */
+/*
+ * --color-ink → text-ink, bg-ink, border-ink …   --spacing-section → py-section, mt-section …
+ * Re-skin a brand here, and keep siteConfig.colors (src/config/site.js) in step for the generated icons.
+ */
+@theme static {
+  /* Colour — the client's brand guide. Ivory and grey lead; green is for the logo, names and links */
+  --color-ink: #7a7771; /* text — the warm grey of the Figma frames */
+  --color-paper: #f9f6f1; /* ivory: page background */
+  --color-muted: #a0978e; /* brand grey: secondary text, countdown, fine borders */
+  --color-line: #d9dbcc; /* rules — the green, very light */
+  --color-surface: #f3e9dd; /* beige: tinted sections, cards */
+  --color-accent: #677641; /* deep green: logo, calligraphy, hyperlinks */
+  --color-rose: #e97f90; /* accents, used sparingly ↓ */
+  --color-coral: #f79c73;
+  --color-lilac: #d7a0c9;
+  --color-error: #b42318; /* form errors */
+
+  /* Spacing rhythm — phones; desktop values below */
+  --spacing-gutter: 1rem; /* page side padding → px-gutter (.container, .padding) */
+  --spacing-section: 4rem; /* a section's top + bottom padding → py-section (.section) */
+  --spacing-stack: 2.5rem; /* between blocks inside a section → mt-stack, gap-stack */
+  --spacing-grid: 1rem; /* between cards and columns → gap-grid */
+  --spacing-header: 4.5rem; /* fixed header height → h-header, top-header */
+  /* A page's first section, clear of the fixed header → pt-page */
+  --spacing-page: calc(var(--spacing-header) + var(--spacing-section));
+  /* How far the home page scrolls while the flowers clear → h-runway */
+  --spacing-runway: 170vh;
+
+  /* Layout */
+  --container-site: 120rem; /* max content width → .container, max-w-site */
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1); /* → ease-out-expo */
+  --animate-scroll-cue: scroll-cue 1.8s ease-in-out infinite; /* → animate-scroll-cue */
+
+  /* The "Scroll" pill over the flowers → shadow-cue */
+  --shadow-cue: 0 0.5rem 2rem color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+@media (width >= 48rem) {
+  :root {
+    /* Desktop */
+    --spacing-gutter: 4.8rem;
+    --spacing-section: 6rem;
+    --spacing-stack: 3.5rem;
+    --spacing-grid: 1.25rem;
+    --spacing-header: 8.4375rem;
+  }
+}
+
+/* ---------- 2. Base ------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Scrollbar hidden site-wide — the page still scrolls. Delete these two rules to show it. */
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  body {
+    min-height: 100svh;
+    /* No sideways scroll — and unlike `hidden`, clip doesn't break position: sticky */
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  /* Links to #sections land below the fixed header */
+  [id] {
+    scroll-margin-top: var(--spacing-header);
+  }
+
+  button,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-paper);
+  }
+}
+
+/* ---------- 3. Layout ----------------------------------------------------------------- */
+/* Centred content, capped at --container-site, with the page gutter on both sides */
+@utility container {
+  width: 100%;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* A page section: relative, with the vertical rhythm */
+@utility section {
+  position: relative;
+  padding-block: var(--spacing-section);
+}
+
+/* Only the side gutter — for full-bleed blocks that still need the page padding */
+@utility padding {
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Media that fills its frame */
+@utility cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- 4. Motion ----------------------------------------------------------------- */
+@theme {
+  /* On a track that holds its content twice: an endless loop */
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/*
+ * Scroll-animated elements (src/components/animation/GlobalAnimations.jsx) stay hidden until their
+ * animation is ready, so nothing flashes before it starts — and show anyway after 3s.
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :is([data-heading-effect], [data-para-effect], [data-img-effect], [data-reveal]):not([data-animated]) {
+    visibility: hidden;
+    animation: reveal-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- 5. Landing ----------------------------------------------------------------- */
+/*
+ * The home page opens on a field of watercolour flowers (sections/home/HomeFlowerField.jsx) that
+ * clears as the page scrolls; HomeReveal.jsx drives it and sets data-landing on its root:
+ *   veiled → flowers up, content waiting   revealed → content in, page still held   past → normal scrolling
+ */
+
+/* Drawn for a 1440 × 1018 frame; always covers the screen, cropping from the centre */
+[data-flower-field] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, calc(100vh * 1440 / 1018));
+  width: max(100vw, calc(100lvh * 1440 / 1018));
+  aspect-ratio: 1440 / 1018;
+  translate: -50% -50%;
+}
+
+[data-flower] {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+/* Each flower opens once as the page loads (the scroll animation is on its wrapper) */
+[data-flower] img {
+  animation: flower-bloom 1.8s var(--ease-out-expo) backwards;
+  animation-delay: var(--bloom, 0ms);
+}
+
+@keyframes flower-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(0.375rem);
+  }
+}
+
+/* The two sprays at the foot of the home page — size and place as in the design's 1440 frame */
+[data-corner-flower] {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+
+[data-corner-flower="left"] {
+  bottom: -0.75rem;
+  left: -1.5rem;
+  width: 9.5rem;
+  rotate: 20deg;
+}
+
+[data-corner-flower="right"] {
+  right: -2.75rem;
+  bottom: -2.25rem;
+  width: 10rem;
+}
+
+@media (width >= 48rem) {
+  [data-corner-flower="left"] {
+    bottom: -1.25rem;
+    left: -2.5rem;
+    width: 15.25rem;
+  }
+
+  [data-corner-flower="right"] {
+    right: -4.4375rem;
+    bottom: -3.6875rem;
+    width: 15.875rem;
+  }
+}
+
+/* The navbar waits behind the flowers, arrives with the content, and stays put until the page moves on */
+html:has([data-landing="veiled"]) [data-site-header] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -1.25rem;
+}
+
+html:has([data-landing="revealed"]) [data-site-header] {
+  translate: 0 0;
+}
+
+/* Content the flowers uncover starts hidden; HomeReveal fades it into place */
+@media (scripting: enabled) {
+  [data-landing-item] {
+    opacity: 0;
+  }
+}
+
+/* Past the flowers there's nothing left to composite */
+[data-landing="past"] [data-landing-veil] {
+  display: none;
+}
+
+/* Without JavaScript there's no scroll animation: show the page, skip the flowers */
+@media (scripting: none) {
+  [data-landing-veil],
+  [data-landing-runway] {
+    display: none;
+  }
+
+  html:has([data-landing]) [data-site-header] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+  }
+}

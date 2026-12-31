@@ -18,14 +18,9 @@ export const welcomeDrinks = {
 export const weddingDay = {
   title: "Wedding Day",
   day: days[1],
-  // The document marks these times "need to confirm"
-  schedule: [
-    { time: "6:30pm", what: "ceremony", where: "Jardin florentin" },
-    { time: "7–8pm", what: "cocktail hour", where: "Jardin à la française" },
-    { time: "8:30–11pm", what: "dinner", where: "Jardin à la française" },
-    { time: "11pm onward", what: "reception", where: "la Villa" },
-  ],
+  ceremony: "6:30pm ceremony (Jardin florentin)",
+  after: "Followed by dinner, drinks & dancing",
   venue: { name: venue, url: venueUrl },
   dressCode: "Black tie",
-  note: "P.S. The garden paths are gravel — we do not recommend high heels at this venue",
+  note: "P.S: We do not recommend high heels at this venue",
 };

@@ -9,8 +9,9 @@ const { days, venue, venueUrl } = siteConfig.event;
 export const welcomeDrinks = {
   title: "Welcome Drinks",
   day: days[0],
-  time: "8:30pm – midnight",
-  place: "Anantara Plaza Nice Hotel, Rooftop,",
+  time: "8:30 pm onwards",
+  place: "Anantara Plaza Nice Hotel,",
+  floor: "Rooftop,",
   venue: { name: "SEEN by Olivier Sky Bar", url: "https://www.anantara.com/en/plaza-nice/restaurants/seen-bar" },
   dressCode: "Cocktail attire",
 };

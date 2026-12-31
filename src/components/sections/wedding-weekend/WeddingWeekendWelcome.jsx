@@ -4,7 +4,7 @@ import { welcomeDrinks } from "@/data/weekend";
 import WeddingWeekendEvent from "./WeddingWeekendEvent";
 
 export default function WeddingWeekendWelcome() {
-  const { title, day, time, place, venue, dressCode } = welcomeDrinks;
+  const { title, day, time, place, floor, venue, dressCode } = welcomeDrinks;
 
   return (
     <section className="relative overflow-x-clip pt-page">
@@ -24,9 +24,12 @@ export default function WeddingWeekendWelcome() {
             <p className="mt-6 text-lead uppercase">
               {place}
               <br />
-              <TextLink href={venue.url}>{venue.name}</TextLink>
+              {floor}{" "}
+              <TextLink href={venue.url} className="decoration-transparent">
+                {venue.name}
+              </TextLink>
             </p>
-            <p className="mt-6 text-lead uppercase">Dress code: {dressCode}</p>
+            <p className="mt-6 text-lead uppercase">{dressCode}</p>
           </WeddingWeekendEvent>
         </div>
       </div>

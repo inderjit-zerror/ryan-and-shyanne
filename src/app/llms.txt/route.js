@@ -1,5 +1,5 @@
 import { siteConfig, siteRoutes } from "@/config/site";
-import { faqs } from "@/data/faqs";
+import { answeredFaqs } from "@/data/faqs";
 import { services } from "@/data/services";
 import { formatAddress, formatList } from "@/utils/format";
 import { absoluteUrl } from "@/utils/url";
@@ -60,7 +60,7 @@ export function GET() {
     ),
     ...section(
       "FAQ",
-      faqs.flatMap((faq) => [`### ${faq.question}`, "", faq.answer, ""]),
+      answeredFaqs.flatMap((faq) => [`### ${faq.question}`, "", faq.answer, ""]),
     ),
     ...section("Contact", contactLines),
     ...section("Profiles", profiles),

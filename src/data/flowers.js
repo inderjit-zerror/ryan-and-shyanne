@@ -40,6 +40,7 @@ export const flowers = [
   { id: "flower-29-25", src: "/images/home/flowers/flower-29.webp", intrinsic: [1073, 655], x: 550.7, y: 569.9, width: 444.4, rotate: 275.0, at: 0.491, drift: [1.9, 6.9], turn: 1.9, bloom: 42 },
   { id: "flower-14-26", src: "/images/home/flowers/flower-14.webp", intrinsic: [354, 412], x: 133.6, y: 193.0, width: 113.9, at: 0.804, drift: [-7.1, -3.3], turn: 5.6, bloom: 370 },
   { id: "flower-41-27", src: "/images/home/flowers/flower-41.webp", intrinsic: [1057, 629], x: 1252.2, y: 887.9, width: 282.9, rotate: 80.0, at: 0.114, drift: [4.7, 3.2], turn: -6.1, bloom: 538 },
+  { id: "flower-26-32", src: "/images/home/flowers/flower-26.webp", intrinsic: [1320, 1303], x: 46, y: 919, width: 507.6, at: 0.55, drift: [-3.2, 7.4], turn: 3.8, bloom: 260 },
   { id: "flower-37-28", src: "/images/home/flowers/flower-37.webp", intrinsic: [749, 525], x: 62.5, y: 790.8, width: 287.9, at: 0.724, drift: [-6.4, 4.8], turn: -4.1, bloom: 425 },
   { id: "flower-17-29", src: "/images/home/flowers/flower-17.webp", intrinsic: [397, 270], x: -19.0, y: 421.3, width: 152.4, at: 0.874, drift: [-6.7, -0.4], turn: 1.9, bloom: 296 },
   { id: "flower-15-30", src: "/images/home/flowers/flower-15.webp", intrinsic: [251, 310], x: 1173.1, y: 930.1, width: 96.3, at: 0.576, drift: [5.8, 5.6], turn: -3.4, bloom: 310 },

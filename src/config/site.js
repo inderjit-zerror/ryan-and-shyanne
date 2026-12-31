@@ -56,6 +56,12 @@ export const siteConfig = {
     /** What the countdown runs to: the ceremony, 6:30pm in Nice (CEST, UTC+2) */
     start: "2027-09-06T18:30:00+02:00",
     venue: "Villa Ephrussi de Rothschild",
+    venueUrl: "https://www.villa-ephrussi.com/",
+  },
+  /** The planning team: guests' contact for the shuttle (travel page) */
+  planner: {
+    email: "rsvp@montecarloweddings.com",
+    phone: "+377 93 50 35 95",
   },
 
   // ---------- Assets --------------------------------------------------------------
@@ -65,7 +71,7 @@ export const siteConfig = {
   ogImage: "/og",
   /** For the generated favicon, apple icon and social card, and the browser bar — match globals.css */
   colors: {
-    background: "#f9f6f1", // --color-paper (ivory)
+    background: "#faf8f2", // --color-paper (ivory)
     foreground: "#677641", // --color-accent (green) — the social card's backdrop
     accent: "#f3e9dd", // --color-surface (beige)
   },
@@ -168,7 +174,7 @@ export const siteRoutes = [
     priority: 0.8,
     changeFrequency: "monthly",
     nav: true,
-    noIndex: true, // until the page has its content
+    noIndex: true, // until the couple confirm the schedule
   },
   {
     path: "/travel",

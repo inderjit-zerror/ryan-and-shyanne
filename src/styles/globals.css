@@ -7,6 +7,7 @@
  *   3. Layout   container · section · padding · center · cover · no-scrollbar
  *   4. Motion   marquee, scroll-animation pre-hide, reduced motion
  *   5. Landing  the flower field that opens the home page
+ *   6. Pages    loose flowers around the inner pages, FAQ accordion
  */
 @import "tailwindcss";
 @import "./fonts.css";
@@ -19,10 +20,11 @@
 @theme static {
   /* Colour — the client's brand guide. Ivory and grey lead; green is for the logo, names and links */
   --color-ink: #7a7771; /* text — the warm grey of the Figma frames */
-  --color-paper: #f9f6f1; /* ivory: page background */
+  --color-paper: #faf8f2; /* ivory: page background, as in the landing artwork */
   --color-muted: #a0978e; /* brand grey: secondary text, countdown, fine borders */
   --color-line: #d9dbcc; /* rules — the green, very light */
   --color-surface: #f3e9dd; /* beige: tinted sections, cards */
+  --color-taupe: #c1b6aa; /* section titles in capitals */
   --color-accent: #677641; /* deep green: logo, calligraphy, hyperlinks */
   --color-rose: #e97f90; /* accents, used sparingly ↓ */
   --color-coral: #f79c73;
@@ -46,8 +48,9 @@
   /* Motion */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1); /* → ease-out-expo */
   --animate-scroll-cue: scroll-cue 1.8s ease-in-out infinite; /* → animate-scroll-cue */
+  --animate-cue-in: cue-in 1.2s var(--ease-out-expo) 1.3s backwards; /* → animate-cue-in */
 
-  /* The "Scroll" pill over the flowers → shadow-cue */
+  /* The "Scroll" button over the flowers → shadow-cue */
   --shadow-cue: 0 0.5rem 2rem color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
@@ -191,19 +194,32 @@
  *   veiled → flowers up, content waiting   revealed → content in, page still held   past → normal scrolling
  */
 
-/* Drawn for a 1440 × 1018 frame; always covers the screen, cropping from the centre */
+/*
+ * The design's 1440 × 1018 frame spread edge to edge, so the whole arrangement is on screen.
+ * --flower-unit is one frame px: the average of how far the frame is stretched each way, which
+ * keeps the flowers as dense as in the design. Only very narrow (phones) or very wide screens crop.
+ */
 [data-flower-field] {
+  --field-width: max(100vw, 80lvh);
+  --field-height: max(100lvh, 45vw);
+  --flower-unit: calc((var(--field-width) / 1440 + var(--field-height) / 1018) / 2);
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100vw, calc(100vh * 1440 / 1018));
-  width: max(100vw, calc(100lvh * 1440 / 1018));
-  aspect-ratio: 1440 / 1018;
+  width: var(--field-width);
+  height: var(--field-height);
   translate: -50% -50%;
 }
 
+/* --x, --y (centre), --w and --ratio come from HomeFlowerField */
 [data-flower] {
+  --width: calc(var(--w) * var(--flower-unit));
+  --height: calc(var(--width) * var(--ratio));
   position: absolute;
+  top: calc(var(--y) - var(--height) / 2);
+  left: calc(var(--x) - var(--width) / 2);
+  width: var(--width);
+  height: var(--height);
   will-change: transform, opacity;
 }
 
@@ -220,14 +236,39 @@
   }
 }
 
+/* The arrow in the scroll button, gently pointing the way */
 @keyframes scroll-cue {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(-0.125rem);
   }
 
   50% {
-    transform: translateY(0.375rem);
+    transform: translateY(0.125rem);
+  }
+}
+
+/* The scroll button rises in once the flowers have opened */
+@keyframes cue-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* It leans towards the cursor (--lean-x/y from HomeScrollCue) and gives a little when pressed */
+[data-scroll-cue] {
+  translate: var(--lean-x, 0) var(--lean-y, 0);
+  transition:
+    translate 0.6s var(--ease-out-expo),
+    scale 0.3s var(--ease-out-expo);
+
+  &:active {
+    scale: 0.96;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    translate: none;
   }
 }
 
@@ -299,5 +340,151 @@ html:has([data-landing="revealed"]) [data-site-header] {
     visibility: visible;
     opacity: 1;
     translate: 0 0;
+  }
+}
+
+/* ---------- 6. Pages ------------------------------------------------------------------- */
+/*
+ * Loose flowers around the inner pages (components/ui/Flora.jsx). Size, place and turn are the
+ * designer's, measured on the 1440 frames; phones get smaller ones, tucked clear of the text.
+ */
+[data-flora] {
+  position: absolute;
+  pointer-events: none;
+
+  & img {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    rotate: var(--turn, 0deg);
+  }
+}
+
+[data-flora="weekend-right"] {
+  top: 5rem;
+  right: -4.25rem;
+  width: 7rem;
+}
+
+[data-flora="weekend-left"] {
+  --turn: 255deg;
+  bottom: -1.25rem;
+  left: -4rem;
+  width: 11rem;
+}
+
+[data-flora="travel-top"] {
+  --turn: 34deg;
+  position: relative;
+  width: 10rem;
+}
+
+[data-flora="travel-bottom"] {
+  bottom: -2.75rem;
+  left: 50%;
+  width: 9.5rem;
+  translate: -50% 0;
+}
+
+[data-flora="faq-daffodil"] {
+  --turn: 309deg;
+  top: 5.75rem;
+  right: 1.25rem;
+  width: 2rem;
+}
+
+[data-flora="faq-lily"] {
+  --turn: 323deg;
+  right: 2.25rem;
+  bottom: 3rem;
+  width: 3rem;
+}
+
+[data-flora="faq-corner"] {
+  bottom: 0;
+  left: 0;
+  width: 11.5rem;
+}
+
+@media (width >= 48rem) {
+  [data-flora="weekend-right"] {
+    top: 6.4375rem;
+    right: -8.0625rem;
+    width: 14.625rem;
+  }
+
+  [data-flora="weekend-left"] {
+    bottom: -1.8125rem;
+    left: -6.90625rem;
+    width: 19.3125rem;
+  }
+
+  [data-flora="travel-top"] {
+    width: 14.0625rem;
+  }
+
+  [data-flora="travel-bottom"] {
+    bottom: -4.125rem;
+    left: calc(50% + 1.6875rem);
+    width: 13.875rem;
+  }
+
+  /* These two float in the margins beside the 45.75rem question list, however wide those are */
+  [data-flora="faq-daffodil"] {
+    top: 29.6875rem;
+    right: calc((50% - 22.875rem) * 0.508 - 1.375rem);
+    width: 2.75rem;
+  }
+
+  [data-flora="faq-lily"] {
+    right: auto;
+    bottom: 32.3125rem;
+    left: calc((50% - 22.875rem) * 0.435 - 2rem);
+    width: 4.0625rem;
+  }
+
+  [data-flora="faq-corner"] {
+    width: 19.15625rem;
+  }
+}
+
+/* FAQ: native <details>, so it works without JavaScript; browsers that can, glide it open */
+[data-faq] {
+  interpolate-size: allow-keywords;
+
+  & summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  /* The green triangle: points down, turns to the left when open */
+  & [data-faq-marker] {
+    width: 0.6875rem;
+    height: 0.625rem;
+    background-color: var(--color-accent);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: rotate 0.5s var(--ease-out-expo);
+  }
+
+  &[open] [data-faq-marker] {
+    rotate: 90deg;
+  }
+
+  &::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.6s var(--ease-out-expo),
+      opacity 0.4s ease,
+      content-visibility 0.6s allow-discrete;
+  }
+
+  &[open]::details-content {
+    block-size: auto;
+    opacity: 1;
   }
 }

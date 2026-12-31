@@ -27,7 +27,15 @@ const EASE = "expo.out";
 /** Gap between the entrances of what's on screen when the page opens */
 const SEQUENCE_STEP = 0.12;
 
-const onScroll = (trigger) => ({ trigger, start: "top 88%", toggleActions: "play none none reverse" });
+/** Plays when the element's top is 88% down the screen — or, for what sits at the very foot of a page, just before the scroll ends */
+const onScroll = (trigger) => ({
+  trigger,
+  start: () => {
+    const top = trigger.getBoundingClientRect().top + window.scrollY;
+    return Math.min(top - window.innerHeight * 0.88, ScrollTrigger.maxScroll(window) - 40);
+  },
+  toggleActions: "play none none reverse",
+});
 
 const ready = (el) => el.setAttribute("data-animated", "");
 

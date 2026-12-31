@@ -7,23 +7,24 @@ import { siteConfig } from "@/config/site";
 /*
  * Days · hours · minutes until the ceremony (siteConfig.event.start). The server can't know
  * the visitor's "now", so it renders dashes and the figures appear on hydration; after that the
- * clock is re-read every second but only re-renders when the minute changes.
+ * clock is re-read every second but only re-renders when the minute changes. `start` carries
+ * Nice's UTC offset, so every visitor sees the same time left, wherever they are.
  */
 
-const TARGET = Math.floor(new Date(siteConfig.event.start).getTime() / 60_000);
+const TARGET = new Date(siteConfig.event.start).getTime();
 
 const subscribe = (onTick) => {
   const id = window.setInterval(onTick, 1000);
   return () => window.clearInterval(id);
 };
-const currentMinute = () => Math.floor(Date.now() / 60_000);
-const noMinute = () => null;
+/** Whole minutes left: a minute that has begun to run out no longer counts */
+const minutesLeft = () => Math.max(0, Math.floor((TARGET - Date.now()) / 60_000));
+const unknown = () => null;
 
 const pad = (value) => String(value).padStart(2, "0");
 
 export default function HomeCountdown() {
-  const minute = useSyncExternalStore(subscribe, currentMinute, noMinute);
-  const left = minute === null ? null : Math.max(0, TARGET - minute);
+  const left = useSyncExternalStore(subscribe, minutesLeft, unknown);
 
   const units = [
     { label: "Days", value: left === null ? null : Math.floor(left / 1440) },

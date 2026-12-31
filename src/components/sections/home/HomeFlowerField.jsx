@@ -2,18 +2,33 @@ import Image from "next/image";
 import { FIELD, flowers } from "@/data/flowers";
 
 /*
- * The field of watercolour flowers that opens the home page, laid out as in the design's
- * 1440 × 1018 frame (positions are percentages of it, so it scales with the screen). Each flower
- * is its own layer: HomeReveal fades the wrappers out one by one on scroll, in the order of
- * `at`; the image inside blooms in once on load (CSS, see "Landing" in globals.css).
+ * The field of watercolour flowers that opens the home page. The arrangement is the design's
+ * 1440 × 1018 frame, spread over the whole screen: each flower's centre is a percentage of the
+ * field, so the full composition shows on any screen shape, while its size follows both sides of
+ * the screen and never distorts (the maths is in "Landing" in globals.css).
+ *
+ * Each flower is its own layer: HomeReveal fades the wrappers out one by one on scroll, in the
+ * order of `at`; the image inside blooms in once on load (CSS).
  */
 
 const pct = (value, of) => `${((value / of) * 100).toFixed(3)}%`;
 
-/** The field is as wide as the screen, or wider when the screen is taller than the frame */
+/** Same sum as --flower-unit in globals.css: the average of the field's two scales */
 const sizes = (width) => {
-  const share = (width / FIELD.width) * 100;
-  return `(max-aspect-ratio: ${FIELD.width}/${FIELD.height}) ${((share * FIELD.width) / FIELD.height).toFixed(1)}vh, ${share.toFixed(1)}vw`;
+  const perWidth = (width * 50) / FIELD.width;
+  const perHeight = (width * 50) / FIELD.height;
+  return `(max-aspect-ratio: 8/10) ${(perWidth * 0.8 + perHeight).toFixed(1)}vh, calc(${perWidth.toFixed(1)}vw + ${perHeight.toFixed(1)}vh)`;
+};
+
+/** Centre of the flower's box on the field, its width in frame px and its height as a share of that */
+const place = ({ x, y, width, intrinsic: [w, h] }) => {
+  const ratio = h / w;
+  return {
+    "--x": pct(x + width / 2, FIELD.width),
+    "--y": pct(y + (width * ratio) / 2, FIELD.height),
+    "--w": width,
+    "--ratio": ratio.toFixed(4),
+  };
 };
 
 export default function HomeFlowerField() {
@@ -27,12 +42,7 @@ export default function HomeFlowerField() {
           data-dx={flower.drift[0]}
           data-dy={flower.drift[1]}
           data-turn={flower.turn}
-          style={{
-            left: pct(flower.x, FIELD.width),
-            top: pct(flower.y, FIELD.height),
-            width: pct(flower.width, FIELD.width),
-            aspectRatio: `${flower.intrinsic[0]} / ${flower.intrinsic[1]}`,
-          }}
+          style={place(flower)}
         >
           <Image
             src={flower.src}

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import HomeScrollCue from "./HomeScrollCue";
 
 /*
  * The landing choreography. The page opens on a field of flowers (`veil`) fixed over the screen;
@@ -22,6 +23,9 @@ const FADE_LENGTH = 0.3;
 const REVEAL_AT = 0.58;
 /** Pixels scrolled beyond the runway before the navbar goes back to hiding on scroll */
 const PAST_AFTER = 96;
+/** Seconds the scroll button takes to glide through the flowers; scrolling by hand interrupts it */
+const GLIDE = 3.6;
+const glideEase = gsap.parseEase("sine.inOut");
 
 const ENTER = { autoAlpha: 1, y: 0, duration: 1.4, ease: "power3.out" };
 
@@ -128,6 +132,16 @@ export default function HomeReveal({ veil, children }) {
     { scope: root },
   );
 
+  /** To the end of the runway: flowers gone, content settled on screen */
+  const glideToContent = () => {
+    const runway = root.current.querySelector("[data-landing-runway]");
+    const top = root.current.getBoundingClientRect().top + window.scrollY + runway.offsetHeight;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (window.lenis) window.lenis.scrollTo(top, still ? { immediate: true } : { duration: GLIDE, easing: glideEase });
+    else window.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+  };
+
   return (
     <div ref={root} data-landing={phase} className="relative">
       <div data-landing-stage className="sticky top-0 min-h-svh">
@@ -139,14 +153,9 @@ export default function HomeReveal({ veil, children }) {
 
       <div data-landing-veil aria-hidden="true" className="pointer-events-none fixed inset-0 z-60 overflow-hidden">
         {veil}
-        <p
-          data-landing-cue
-          className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-paper/95 py-3 pr-5 pl-6 text-accent shadow-cue"
-        >
-          <span className="text-label">Scroll</span>
-          <span className="block h-4 w-px animate-scroll-cue bg-accent" />
-        </p>
       </div>
+
+      <HomeScrollCue onActivate={glideToContent} />
     </div>
   );
 }

@@ -6,8 +6,8 @@
  *   2. Families      --font-primary (headings) · --font-secondary (body, UI) · --font-script (calligraphy)
  *   3. Root size     the html font-size every rem on the site scales from
  *   4. Headings      h1–h6 sizes, mobile then desktop — also .h1–.h6 and text-h1 … text-h6
- *   5. Text styles   text-body-lg · text-body · text-caption · text-eyebrow · text-cta · text-label-lg ·
- *                    text-label · text-script · text-count
+ *   5. Text styles   text-lead · text-body-lg · text-body · text-caption · text-eyebrow · text-cta ·
+ *                    text-label-lg · text-label · text-title · text-script · text-script-sm · text-count
  *
  * Breakpoint: 48rem (768px), Tailwind's md — the same one globals.css uses.
  */
@@ -100,7 +100,10 @@
   --text-h5: 1.5rem;
   --text-h6: 1rem;
   --text-label-lg: 0.8125rem;
+  --text-lead: 1.1875rem;
+  --text-title: min(1.75rem, 6.4vw);
   --text-script: min(2.625rem, 10vw);
+  --text-script-sm: min(2.625rem, 10vw);
   --text-count: 2.25rem;
 }
 
@@ -114,7 +117,10 @@
     --text-h5: 1.75rem;
     --text-h6: 1.25rem;
     --text-label-lg: 1.3125rem;
+    --text-lead: 1.40625rem;
+    --text-title: 2.5rem;
     --text-script: 5rem;
+    --text-script-sm: 4rem;
     --text-count: 4rem;
   }
 }
@@ -195,6 +201,12 @@
 }
 
 /* ---------- 5. Text styles --------------------------------------------------------------- */
+/* Event details, FAQ questions, a page's opening lines */
+@utility text-lead {
+  font-size: var(--text-lead);
+  line-height: 1.46;
+}
+
 @utility text-body-lg {
   font-size: 1.125rem;
   line-height: 1.6;
@@ -247,6 +259,16 @@
   text-transform: uppercase;
 }
 
+/* Section titles on the inner pages: "GETTING TO NICE" — widely spaced Analogue capitals */
+@utility text-title {
+  font-family: var(--font-primary);
+  font-size: var(--text-title);
+  line-height: 1.3;
+  letter-spacing: 0.23em;
+  margin-inline-end: -0.23em;
+  text-transform: uppercase;
+}
+
 /* The couple's names in calligraphy */
 @utility text-script {
   font-family: var(--font-script);
@@ -255,6 +277,18 @@
   line-height: 1.25;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* The same for an event's title: "Welcome Drinks", "Wedding Day" */
+@utility text-script-sm {
+  font-family: var(--font-script);
+  font-size: var(--text-script-sm);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  /* The design thickens the hairlines a little at this size */
+  -webkit-text-stroke: 0.0125em currentColor;
 }
 
 /* Countdown figures */

@@ -11,6 +11,10 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
  * that scroll on their own need data-lenis-prevent. Lenis turns its smoothing off by itself for
  * visitors who prefer reduced motion.
  */
+
+/** Few cores or little memory: the wheel scrolls natively there, as smoothing it needs a free main thread on every frame */
+const isLowEnd = () => navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+
 export default function LenisScroll() {
   const pathname = usePathname();
 
@@ -21,6 +25,7 @@ export default function LenisScroll() {
     const lenis = new Lenis({
       autoRaf: false,
       lerp: 0.1,
+      smoothWheel: !isLowEnd(),
       wheelMultiplier: 0.7,
       gestureOrientation: "vertical",
       stopInertiaOnNavigate: true,

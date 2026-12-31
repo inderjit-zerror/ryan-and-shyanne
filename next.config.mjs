@@ -4,6 +4,8 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    // Keep optimised images for 31 days. Changing a picture? Give the file a new name
+    minimumCacheTTL: 2678400,
   },
   async headers() {
     return [

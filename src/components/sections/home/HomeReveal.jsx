@@ -8,7 +8,9 @@ import HomeScrollCue from "./HomeScrollCue";
  * The landing choreography. The page opens on a field of flowers (`veil`) fixed over the screen;
  * the content (`children`) is held in place underneath for one "runway" of scrolling while:
  *
- *   1. the flowers leave one by one, each on its own cue, as the visitor scrolls (scrubbed)
+ *   1. the flowers leave one by one, each on its own cue, as the visitor scrolls. Browsers with
+ *      scroll-driven animations do this in CSS, off the main thread ("Landing" in globals.css),
+ *      which is what keeps it smooth on slow devices; the others get the same thing from GSAP
  *   2. past REVEAL_AT the navbar and each element marked data-landing-item settle into place
  *   3. the runway ends and the page scrolls on as usual
  *
@@ -16,9 +18,10 @@ import HomeScrollCue from "./HomeScrollCue";
  * reads to hold the navbar back (veiled), keep it still (revealed) and release it (past).
  */
 
-/** Share of the runway over which the flowers' cues are spread, and how long each one takes */
-const FADE_SPREAD = 0.56;
-const FADE_LENGTH = 0.3;
+/** Must match the @supports condition around flower-clear in globals.css */
+const CSS_SCROLL_ANIMATION = "(animation-timeline: scroll()) and (animation-range: 0px 1px)";
+/** Share of the runway over which the scroll button fades */
+const CUE_FADE = 0.05;
 /** Point on the runway where the content starts to arrive — the last flowers are still leaving */
 const REVEAL_AT = 0.58;
 /** Pixels scrolled beyond the runway before the navbar goes back to hiding on scroll */
@@ -50,40 +53,43 @@ export default function HomeReveal({ veil, children }) {
           const { motion } = conditions;
           const from = { autoAlpha: 0, y: motion ? 26 : 0 };
 
-          // 1. Flowers: one scrubbed timeline as long as the runway, a cue per flower
-          const clearing = gsap.timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: el,
-              start: "top top",
-              end: () => `+=${runwayLength()}`,
-              scrub: motion ? 0.9 : true,
-              invalidateOnRefresh: true,
-            },
+          const scrubOver = (share) => ({
+            trigger: el,
+            start: "top top",
+            end: () => `+=${runwayLength() * share}`,
+            scrub: motion ? 0.9 : true,
+            invalidateOnRefresh: true,
           });
 
-          clearing.to(cue, { autoAlpha: 0, duration: 0.05 }, 0);
+          gsap.to(cue, { autoAlpha: 0, ease: "none", scrollTrigger: scrubOver(CUE_FADE) });
 
-          flowers.forEach((flower) => {
-            const at = Number(flower.dataset.at) * FADE_SPREAD;
-            clearing.to(flower, { autoAlpha: 0, duration: FADE_LENGTH, ease: "power1.inOut" }, at);
-            if (!motion) return;
-            // A little lift as it goes: drifts off its spot, away from the centre of the field
-            clearing.to(
-              flower,
-              {
-                scale: 1.14,
-                xPercent: Number(flower.dataset.dx),
-                yPercent: Number(flower.dataset.dy),
-                rotation: Number(flower.dataset.turn),
-                duration: FADE_LENGTH,
-                ease: "power1.in",
-              },
-              at,
-            );
-          });
-          // Pad to the full runway, so the content rests on screen before the page moves on
-          clearing.to({}, { duration: 1 - clearing.duration() });
+          // 1. Flowers, where CSS can't: one scrubbed timeline as long as the runway, a cue per flower
+          if (!CSS.supports(CSS_SCROLL_ANIMATION)) {
+            const clearing = gsap.timeline({ scrollTrigger: scrubOver(1) });
+
+            flowers.forEach((flower) => {
+              const read = (name) => parseFloat(flower.style.getPropertyValue(name));
+              const at = read("--from");
+              const duration = read("--to") - at;
+              clearing.to(flower, { autoAlpha: 0, duration, ease: "power1.inOut" }, at);
+              if (!motion) return;
+              // A little lift as it goes: drifts off its spot, away from the centre of the field
+              clearing.to(
+                flower,
+                {
+                  scale: 1.14,
+                  xPercent: read("--drift-x"),
+                  yPercent: read("--drift-y"),
+                  rotation: read("--drift-turn"),
+                  duration,
+                  ease: "power1.in",
+                },
+                at,
+              );
+            });
+            // Pad to the full runway, so the content rests on screen before the page moves on
+            clearing.to({}, { duration: 1 - clearing.duration() });
+          }
 
           // 2. Content: what fits on the first screen arrives together, in order; the rest
           //    waits until it is actually scrolled to (the runway pushes that further down)

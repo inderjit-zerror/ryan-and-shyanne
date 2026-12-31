@@ -11,6 +11,10 @@
  */
 export const FIELD = { width: 1440, height: 1018 };
 
+/** Share of the landing's runway over which the flowers' cues (`at`) are spread, and how long each one takes */
+export const FADE_SPREAD = 0.56;
+export const FADE_LENGTH = 0.3;
+
 // prettier-ignore
 export const flowers = [
   { id: "flower-20-1", src: "/images/home/flowers/flower-20.webp", intrinsic: [1126, 1219], x: 1102.6, y: -77.9, width: 469.1, at: 0.13, drift: [5.9, -3.2], turn: -2.4, bloom: 592 },

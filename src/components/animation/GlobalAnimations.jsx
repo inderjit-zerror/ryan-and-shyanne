@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { gsap, loadSplitText, ScrollTrigger } from "@/lib/gsap";
 
 /*
  * Site-wide scroll animations, switched on with data attributes — so sections stay Server
@@ -40,7 +40,7 @@ const onScroll = (trigger) => ({
 const ready = (el) => el.setAttribute("data-animated", "");
 
 /** Lines rising out of their own overflow masks; re-split (keeping progress) on resize */
-function riseLines(el, timing, { duration, stagger }) {
+function riseLines(SplitText, el, timing, { duration, stagger }) {
   SplitText.create(el, {
     type: "lines",
     mask: "lines",
@@ -56,9 +56,9 @@ function riseLines(el, timing, { duration, stagger }) {
 
 /** Entrance effects — `timing` is either a delay (on screen at load) or a scrollTrigger */
 const REVEALS = {
-  "[data-heading-effect]": (el, timing) => riseLines(el, timing, { duration: 1.2, stagger: 0.1 }),
+  "[data-heading-effect]": (el, timing, SplitText) => riseLines(SplitText, el, timing, { duration: 1.2, stagger: 0.1 }),
 
-  "[data-para-effect]": (el, timing) => riseLines(el, timing, { duration: 1, stagger: 0.06 }),
+  "[data-para-effect]": (el, timing, SplitText) => riseLines(SplitText, el, timing, { duration: 1, stagger: 0.06 }),
 
   "[data-img-effect]": (el, timing) => {
     const media = el.querySelector("img, video, canvas, picture");
@@ -83,6 +83,7 @@ const REVEALS = {
 };
 
 const REVEAL_SELECTOR = Object.keys(REVEALS).join(", ");
+const SPLIT_SELECTOR = "[data-heading-effect], [data-para-effect]";
 
 function parallax(el) {
   const depth = Number(el.dataset.parallax) || 0.15;
@@ -107,7 +108,8 @@ export default function GlobalAnimations() {
     let cancelled = false;
 
     // Split text only once the brand fonts are in, or the lines break in the wrong places
-    document.fonts.ready.then(() => {
+    const splitText = document.querySelector(SPLIT_SELECTOR) ? loadSplitText() : null;
+    Promise.all([splitText, document.fonts.ready]).then(([SplitText]) => {
       if (cancelled) return;
       mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -120,7 +122,9 @@ export default function GlobalAnimations() {
             ? { delay: 0.1 + Math.min(onScreen++, 8) * SEQUENCE_STEP }
             : { scrollTrigger: onScroll(el) };
 
-          Object.entries(REVEALS).forEach(([selector, reveal]) => el.matches(selector) && reveal(el, timing));
+          Object.entries(REVEALS).forEach(
+            ([selector, reveal]) => el.matches(selector) && reveal(el, timing, SplitText),
+          );
         });
 
         document.querySelectorAll("[data-parallax]").forEach(parallax);

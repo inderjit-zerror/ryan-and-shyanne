@@ -211,7 +211,7 @@
   translate: -50% -50%;
 }
 
-/* --x, --y (centre), --w and --ratio come from HomeFlowerField */
+/* --x, --y (centre), --w and --ratio, and --from … --drift-turn below, come from HomeFlowerField */
 [data-flower] {
   --width: calc(var(--w) * var(--flower-unit));
   --height: calc(var(--width) * var(--ratio));
@@ -221,6 +221,39 @@
   width: var(--width);
   height: var(--height);
   will-change: transform, opacity;
+}
+
+/*
+ * Each flower leaves over its own stretch of the runway, --from to --to, tied to the scroll
+ * position by the browser itself: only opacity and transform, so it runs on the compositor and
+ * stays smooth however busy the page is. HomeReveal does the same with GSAP where unsupported.
+ */
+@supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
+  [data-flower] {
+    animation: flower-clear cubic-bezier(0.45, 0, 0.55, 1) both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--from) * var(--spacing-runway)) calc(var(--to) * var(--spacing-runway));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-flower] {
+      animation-name: flower-clear, flower-drift;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1), cubic-bezier(0.11, 0, 0.5, 0);
+    }
+  }
+}
+
+@keyframes flower-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A little lift as it goes: off its spot, away from the centre of the field */
+@keyframes flower-drift {
+  to {
+    transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--drift-turn)) scale(1.14);
+  }
 }
 
 /* Each flower opens once as the page loads (the scroll animation is on its wrapper) */

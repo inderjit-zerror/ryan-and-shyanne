@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { FIELD, flowers } from "@/data/flowers";
+import { FADE_LENGTH, FADE_SPREAD, FIELD, flowers } from "@/data/flowers";
 
 /*
  * The field of watercolour flowers that opens the home page. The arrangement is the design's
@@ -7,8 +7,9 @@ import { FIELD, flowers } from "@/data/flowers";
  * field, so the full composition shows on any screen shape, while its size follows both sides of
  * the screen and never distorts (the maths is in "Landing" in globals.css).
  *
- * Each flower is its own layer: HomeReveal fades the wrappers out one by one on scroll, in the
- * order of `at`; the image inside blooms in once on load (CSS).
+ * Each flower is its own layer: the wrappers fade out one by one on scroll, in the order of `at`
+ * (a scroll-driven CSS animation, or HomeReveal in browsers without those); the image inside
+ * blooms in once on load (CSS).
  */
 
 const pct = (value, of) => `${((value / of) * 100).toFixed(3)}%`;
@@ -31,19 +32,20 @@ const place = ({ x, y, width, intrinsic: [w, h] }) => {
   };
 };
 
+/** When the flower leaves, as shares of the runway, and where it drifts to meanwhile */
+const leave = ({ at, drift: [x, y], turn }) => ({
+  "--from": (at * FADE_SPREAD).toFixed(4),
+  "--to": (at * FADE_SPREAD + FADE_LENGTH).toFixed(4),
+  "--drift-x": `${x}%`,
+  "--drift-y": `${y}%`,
+  "--drift-turn": `${turn}deg`,
+});
+
 export default function HomeFlowerField() {
   return (
     <div data-flower-field>
       {flowers.map((flower) => (
-        <div
-          key={flower.id}
-          data-flower
-          data-at={flower.at}
-          data-dx={flower.drift[0]}
-          data-dy={flower.drift[1]}
-          data-turn={flower.turn}
-          style={place(flower)}
-        >
+        <div key={flower.id} data-flower style={{ ...place(flower), ...leave(flower) }}>
           <Image
             src={flower.src}
             alt=""
